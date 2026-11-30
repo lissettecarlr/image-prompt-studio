@@ -78,7 +78,20 @@ Web 端的运行参数全部走环境变量：
 
 > Web 端没有登录鉴权，API Key 保存在服务端。对外监听（`0.0.0.0`）时请放在可信网络或反向代理之后。
 
-### 3.3 通过代码运行
+### 3.3 DeepSeek Harness 插件模式
+
+DSH 插件是 Nano Banana 的第三种使用模式，源码位于 `src/nano_banana/dsh/`。Agent 按 Nano Banana 格式准备结构化提示词，并使用插件配置的图片模型生图。
+
+从本项目根目录安装组合包，再在 DSH 的插件详情页添加图片渠道。
+
+```bash
+dsh plugin --profile web add ./src/nano_banana/dsh
+dsh --profile web --dump-config
+```
+
+本地安装的 DSH CLI 用法及对话示例见 [DSH 插件说明](src/nano_banana/dsh/README.md)。
+
+### 3.4 通过代码运行
 
 #### 环境要求
 
@@ -109,7 +122,7 @@ pip install -e ".[desktop,build]"
 python build.py
 ```
 
-### 3.4 在代码里直接使用核心（无界面）
+### 3.5 在代码里直接使用核心（无界面）
 
 核心不依赖 PyQt / Flask，可以直接嵌进脚本、CLI 或其他宿主（插件）：
 
@@ -162,7 +175,8 @@ src/nano_banana/
 │   └── media.py          参考图读取（本地路径 / data URL / 远程 URL）
 ├── builtin/              随包发布的只读数据：默认选项、内置预设
 ├── desktop/              交互口：PyQt6 客户端
-└── web/                  交互口：Flask API + 静态前端
+├── web/                  交互口：Flask API + 静态前端
+└── dsh/                  交互口：DeepSeek Harness 插件
 ```
 
 **依赖规则**（由 `lint-imports` 和 `tests/test_architecture.py` 强制，越界 CI 直接失败）：

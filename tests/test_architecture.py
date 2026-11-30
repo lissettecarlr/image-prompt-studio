@@ -82,6 +82,7 @@ def test_layout_is_what_the_rules_assume():
         "builtin",
         "desktop",
         "web",
+        "dsh",
     }
     core_parts = {
         path.stem for path in (PACKAGE / "core").iterdir() if path.name not in ("__init__.py", "__pycache__")
