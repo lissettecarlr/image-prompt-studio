@@ -17,7 +17,7 @@ Agent 可以把安装地址交给 `plugin_manager` 的 `install_bundle`。出现
 插件推送到 GitHub 后，同一句话可使用下面的 Git 地址。把占位符替换成包含插件的 40 位提交 SHA。
 
 ```text
-git+https://github.com/lissettecarlr/nano-banana-prompt-studio.git#<commit-sha>&path:/src/nano_banana/dsh
+git+https://github.com/lissettecarlr/image-prompt-studio.git#<commit-sha>&path:/src/nano_banana/dsh
 ```
 
 这个地址的 `path:` 参数指向包含 `package.json` 和 `cordis.patch.yml` 的插件子目录。[DSH Git 插件地址格式](https://deepseek-harness.github.io/deepseek-harness/en/guide/plugin-market)

@@ -37,7 +37,7 @@ from nano_banana.desktop.window_utils import (
     save_clipboard_image,
 )
 
-GITHUB_URL = "https://github.com/lissettecarlr/nano-banana-prompt-studio"
+GITHUB_URL = "https://github.com/lissettecarlr/image-prompt-studio"
 
 
 class MainWindow(QMainWindow):

@@ -51,7 +51,7 @@
 
 ### 3.1 下载客户端使用
 
-在[Releases](https://github.com/lissettecarlr/nano-banana-prompt-studio/releases)页面下载最新客户端。正式发版会附上 Windows、Linux、macOS 三个包，解压后运行。
+在[Releases](https://github.com/lissettecarlr/image-prompt-studio/releases)页面下载最新客户端。正式发版会附上 Windows、Linux、macOS 三个包，解压后运行。
 
 
 ### 3.2 web运行
@@ -101,8 +101,8 @@ dsh --profile web --dump-config
 
 ```bash
 # 克隆仓库
-git clone https://github.com/lissettecarlr/nano-banana-prompt-studio.git
-cd nano-banana-prompt-studio
+git clone https://github.com/lissettecarlr/image-prompt-studio.git
+cd image-prompt-studio
 
 # 安装
 pip install -e ".[desktop]"
