@@ -220,7 +220,7 @@ window.__ModuleLoader__.load({
           // A fresh reference keeps the old channel usable until an address change is committed.
           const newRef = !credentialName || originChanged
           const nonce = newRef ? Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, '0')).join('').toUpperCase() : ''
-          const apiKeyRef = newRef ? `NANO_BANANA_IMAGE_${id.replaceAll('-', '_').toUpperCase()}_${nonce}` : credentialName
+          const apiKeyRef = newRef ? `IMAGE_PROMPT_STUDIO_${id.replaceAll('-', '_').toUpperCase()}_${nonce}` : credentialName
           if (newRef) await writeKey(credentials, apiKeyRef, apiKey, 'API Key 未保存，请重试。')
           const ops = [{ op: 'set', path: ['providers', id], value: {
             label: draft.label.trim() || (selected ? '' : model), protocol: draft.protocol,

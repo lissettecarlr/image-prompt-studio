@@ -122,7 +122,7 @@ function imageOutput(verb) {
       type: 'text',
       text: `${verb} one image with ${value.provider}/${value.model}. The image is attached to the conversation.`,
     }, { type: 'image', attachment: value.attachment }],
-    presentationMeta: (_args, value) => ({ kind: 'nano-banana-image', attachment: value.attachment, provider: value.provider, model: value.model }),
+    presentationMeta: (_args, value) => ({ kind: 'image-prompt-studio-image', attachment: value.attachment, provider: value.provider, model: value.model }),
   }
 }
 
@@ -239,7 +239,7 @@ async function requestImage(provider, args, refs, apiKey, signal, limit) {
 }
 
 async function resolveApiKey(ctx, provider) {
-  if (!provider.apiKeyRef) throw new Error('请先在 Nano Banana 插件配置中填写 API Key 引用')
+  if (!provider.apiKeyRef) throw new Error('请在「结构化生图工作室 → 图片渠道」中保存当前渠道的 API Key')
   const resolved = await ctx.credentials.resolve(credentialRef(provider.apiKeyRef))
   if (!resolved?.value) throw new Error(`未找到凭据 ${provider.apiKeyRef}`)
   return resolved.value
@@ -248,7 +248,11 @@ async function resolveApiKey(ctx, provider) {
 function activeProvider(config, requested) {
   const providers = config.providers || {}
   const id = requested || config.activeProvider
-  if (!id || !Object.hasOwn(providers, id)) throw new Error('请先在 Nano Banana 插件配置页添加并选择图片渠道')
+  if (!id || !Object.hasOwn(providers, id)) {
+    throw new Error(requested
+      ? `找不到指定的图片渠道 ${requested}，请检查「结构化生图工作室 → 图片渠道」`
+      : '请在「结构化生图工作室 → 图片渠道」中添加并选择默认渠道')
+  }
   const provider = providers[id]
   if (!provider.baseURL || !provider.model) throw new Error(`图片渠道 ${id} 缺少 Base URL 或模型`)
   return { id, provider }
@@ -256,13 +260,13 @@ function activeProvider(config, requested) {
 
 const OPENAI_SIZES = { '1:1': '1024x1024', '3:2': '1536x1024', '2:3': '1024x1536' }
 const imageParameters = {
-  provider: { type: 'string', description: '用户明确指定的 Nano Banana 渠道 ID，省略时使用默认渠道。' },
+  provider: { type: 'string', description: '用户指定渠道或模型时，填写对应的渠道 ID。用户未指定时省略此参数，使用默认渠道。' },
   aspect_ratio: { type: 'string', description: '如 16:9。OpenAI 接口其他画幅可用 size 指定实际像素值。' },
   size: { type: 'string', description: 'OpenAI 兼容接口的尺寸，如 1536x1024。与 aspect_ratio 任选其一。' },
 }
 
 const promptParameter = {
-  type: 'string', required: true, description: 'nano_banana_prepare_prompt 返回的 imagePrompt。',
+  type: 'string', required: true, description: 'image_prompt_studio_prepare_prompt 返回的 imagePrompt。',
 }
 
 async function referenceImages(ctx, exec, requested) {
@@ -297,14 +301,14 @@ export function apply(ctx, config) {
     const signal = AbortSignal.any([exec.signal, AbortSignal.timeout(180_000)])
     const generated = await requestImage(provider, args, refs, apiKey, signal, ctx.attachments.imageLimits.maxImageBytes)
     signal.throwIfAborted()
-    const attachment = await ctx.attachments.saveImage({ ...generated, name: 'nano-banana-generated' })
+    const attachment = await ctx.attachments.saveImage({ ...generated, name: 'image-prompt-studio' })
     return { attachment, provider: id, model: provider.model }
   }
 
   ctx.tools.register(defineTool({
-    name: 'nano_banana_prepare_prompt',
-    description: '校验并规范化 Nano Banana 结构化提示词，返回可传给 nano_banana_generate_image 的 imagePrompt。',
-    parameters: { prompt: { type: 'object', additionalProperties: true, required: true, description: 'Nano Banana 结构化提示词 JSON。' } },
+    name: 'image_prompt_studio_prepare_prompt',
+    description: '校验并规范化结构化图片提示词，返回可传给 image_prompt_studio_generate_image 的 imagePrompt。',
+    parameters: { prompt: { type: 'object', additionalProperties: true, required: true, description: '结构化图片提示词 JSON。' } },
     output: {
       schema: { type: 'object', additionalProperties: false, properties: { prompt: { type: 'object', additionalProperties: true, required: true }, imagePrompt: { type: 'string', required: true } } },
       render: (_args, value) => [{ type: 'text', text: `结构化提示词 JSON：\n${JSON.stringify(value.prompt, null, 2)}\n\nimagePrompt：\n${value.imagePrompt}` }],
@@ -316,16 +320,16 @@ export function apply(ctx, config) {
   }))
 
   ctx.tools.register(defineTool({
-    name: 'nano_banana_generate_image',
-    description: '使用 Nano Banana 插件配置页中选择的图片渠道生成图片。先调用 nano_banana_prepare_prompt，再把返回的 imagePrompt 传给本工具。',
+    name: 'image_prompt_studio_generate_image',
+    description: '通过结构化生图工作室配置的图片渠道生成一张图片。使用 image_prompt_studio_prepare_prompt 返回的 imagePrompt。',
     parameters: { prompt: promptParameter, ...imageParameters },
     output: imageOutput('Generated'),
     execute: (args, exec) => generate(args, exec),
   }))
 
   ctx.tools.register(defineTool({
-    name: 'nano_banana_edit_image',
-    description: '使用已配置的 Nano Banana 图片模型，按结构化提示词编辑对话中的参考图。',
+    name: 'image_prompt_studio_edit_image',
+    description: '通过结构化生图工作室配置的图片渠道，按结构化提示词编辑对话中的参考图。',
     parameters: {
       prompt: promptParameter,
       ...imageParameters,
@@ -338,8 +342,8 @@ export function apply(ctx, config) {
   }))
 
   ctx.tools.register(defineTool({
-    name: 'nano_banana_generate_images',
-    description: '使用 Nano Banana 配置的图片渠道批量生成多张图片。',
+    name: 'image_prompt_studio_generate_images',
+    description: '通过结构化生图工作室配置的图片渠道，按多个结构化提示词批量生成图片。',
     parameters: {
       prompts: { type: 'array', items: { type: 'string' }, required: true, description: '每张图片的 imagePrompt，最多 10 条。' },
       ...imageParameters,
@@ -365,16 +369,25 @@ export function apply(ctx, config) {
   }))
 
   ctx.systemPrompt.context({
-    name: 'nano-banana-prompt:workflow',
+    name: 'image-prompt-studio:workflow',
     order: 58,
     required: true,
     interpolate: false,
-    text: [
-      '处理 Nano Banana 提示词或生图请求时，先按以下字段路径组织 JSON，再调用 nano_banana_prepare_prompt。',
-      ...fields.map((field) => `${field.path.join(' → ')}${field.type === 'string_list' ? '（字符串数组）' : ''}`),
-      '反向提示词可省略以使用默认值。特别要求可以单独填写。编辑既有 JSON 时保留用户未要求修改的字段。',
-      '只请求 JSON 时直接展示工具返回的 prompt。请求生图时，把 imagePrompt 传给 nano_banana_generate_image 或 nano_banana_generate_images；有参考图时使用 nano_banana_edit_image。默认使用本插件配置页选定的渠道。',
-      '这三个生图工具都使用 dsh-nano-banana-plugin 的「图片渠道」配置。报告失败时，依据工具返回的错误说明原因和配置入口。',
-    ].join('\n'),
+    text: () => {
+      const defaultChannel = config.activeProvider.get()
+      const channels = Object.entries(config.providers.get() || {})
+        .filter(([, channel]) => channel.baseURL && channel.model)
+        .map(([id, { label, model }]) => ({ id, label, model, isDefault: id === defaultChannel }))
+      return [
+        '用户要求使用结构化生图工作室（Image Prompt Studio）、创建结构化图片提示词，或使用此前由本插件准备的提示词时，使用本工作流。单独提到 Nano Banana、GPT Image 等图片模型名只表示模型选择。',
+        '按以下字段路径组织 JSON，再调用 image_prompt_studio_prepare_prompt。',
+        ...fields.map((field) => `${field.path.join(' → ')}${field.type === 'string_list' ? '（字符串数组）' : ''}`),
+        '反向提示词可省略以使用默认值。特别要求可以单独填写。编辑既有 JSON 时保留用户未要求修改的字段。',
+        '只请求 JSON 时返回工具给出的 prompt。请求生图时，把 imagePrompt 传给 image_prompt_studio_generate_image 或 image_prompt_studio_generate_images。有参考图并要求编辑时，使用 image_prompt_studio_edit_image。',
+        `本插件的图片渠道（ID、名称、模型、默认状态）：${JSON.stringify(channels)}`,
+        '用户未指定模型或渠道时省略 provider，使用默认渠道。用户指定模型或渠道时，在列表中匹配并填入渠道 ID。找不到对应渠道或有多个匹配时，先请用户确认。',
+        '遇到生图错误时，按工具返回的信息说明原因。渠道在「结构化生图工作室 → 图片渠道」中配置。',
+      ].join('\n')
+    },
   })
 }

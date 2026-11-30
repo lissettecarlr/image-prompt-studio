@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> None:
     studio: Studio = app.extensions[STUDIO_EXTENSION]
     shown_host = "localhost" if host in ("127.0.0.1", "0.0.0.0", "::") else host
     print("=" * 60)
-    print("Nano Banana Studio - Web")
+    print("Image Prompt Studio - Web")
     print("=" * 60)
     print(f"访问地址: http://{shown_host}:{port}")
     print(f"监听地址: {host}:{port}（局域网/容器访问请设置 {HOST_ENV}=0.0.0.0）")

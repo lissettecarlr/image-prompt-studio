@@ -1,5 +1,5 @@
 """
-Nano Banana 图片生成工具 - 打包脚本
+Image Prompt Studio 打包脚本
 将应用打包成独立的可执行文件
 
 使用方法:
@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 
-APP_NAME = 'NanoBananaPromptStudio'
+APP_NAME = 'ImagePromptStudio'
 ENTRY_SCRIPT = 'scripts/desktop_entry.py'
 
 
@@ -350,7 +350,7 @@ def print_tree(path: Path, prefix: str = ""):
 
 def main():
     print("=" * 50)
-    print("Nano Banana 生图工具 - 打包工具")
+    print("Image Prompt Studio 打包工具")
     print("=" * 50)
     
     # 确保在项目根目录运行

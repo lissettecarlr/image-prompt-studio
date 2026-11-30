@@ -18,10 +18,15 @@ def test_dsh_bundle_manifest_and_patch_are_installable():
     assert set(manifest["files"]) == {
         "index.js",
         "client.js",
+        "locale/",
         "prompt-schema.json",
         "cordis.patch.yml",
         "README.md",
     }
+    locale_export = manifest["exports"]["./locale/*.json"]
+    for language, title in (("en", "Image Prompt Studio"), ("zh-CN", "结构化生图工作室")):
+        locale = json.loads((PLUGIN / locale_export.replace("*", language)).read_text(encoding="utf-8"))
+        assert locale["meta"]["title"] == title
 
     patch = yaml.safe_load((PLUGIN / "cordis.patch.yml").read_text(encoding="utf-8"))
     assert patch == [{"insert": [{"id": "nano-banana-prompt", "name": "dsh-nano-banana-plugin"}]}]
@@ -30,7 +35,7 @@ def test_dsh_bundle_manifest_and_patch_are_installable():
 def test_dsh_prompt_plugin_uses_native_image_generation_path():
     source = (PLUGIN / "index.js").read_text(encoding="utf-8")
     assert "systemPrompt.context" in source
-    assert "nano_banana_prepare_prompt" in source
+    assert "image_prompt_studio_prepare_prompt" in source
     assert "generate_image" in source
     assert "fetch(" in source
     assert "export const Config" in source

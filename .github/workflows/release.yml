@@ -91,7 +91,7 @@ jobs:
 
     env:
       PYTHONIOENCODING: utf-8
-      ASSET_NAME: nano-banana-prompt-studio-${{ matrix.platform }}-${{ github.ref_name }}.zip
+      ASSET_NAME: image-prompt-studio-${{ matrix.platform }}-${{ github.ref_name }}.zip
 
     steps:
       - name: 📥 Checkout

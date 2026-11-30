@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import QApplication, QStyleFactory
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QFont, QPalette, QColor
 
+from nano_banana import APP_TITLE
 from nano_banana.core import Studio
 from nano_banana.desktop.main_window import MainWindow
 
@@ -89,7 +90,7 @@ def main():
     setup_light_palette(app)
 
     # 设置应用信息
-    app.setApplicationName("Nano Banana 生图工具")
+    app.setApplicationName(APP_TITLE)
     app.setApplicationVersion("1.0.0")
     app.setOrganizationName("NanoBanana")
 

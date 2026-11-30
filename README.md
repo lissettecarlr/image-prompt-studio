@@ -1,11 +1,11 @@
 <p align="center">
-  <img src="./images/logo.png" alt="Nano Banana Logo" width="120" />
+  <img src="./images/logo.png" alt="Image Prompt Studio" width="120" />
 </p>
 
-<h1 align="center">Nano Banana Studio</h1>
+<h1 align="center">结构化生图工作室 · Image Prompt Studio</h1>
 
 <p align="center">
-  <strong>一站式 AI 生图工作台，通过结构化提示词控制多渠道图片生成质量。</strong>
+  <strong>编辑结构化提示词，使用你配置的图片模型生图。</strong>
 </p>
 
 <p align="center">
@@ -80,9 +80,9 @@ Web 端的运行参数全部走环境变量：
 
 ### 3.3 DeepSeek Harness 插件模式
 
-DSH 插件是 Nano Banana 的第三种使用模式，源码位于 `src/nano_banana/dsh/`。Agent 按 Nano Banana 格式准备结构化提示词，并使用插件配置的图片模型生图。
+在 DeepSeek Harness 的对话中使用「结构化生图工作室」，整理结构化图片提示词并通过配置的模型生图。插件源码位于 `src/nano_banana/dsh/`。
 
-从本项目根目录安装组合包，再在 DSH 的插件详情页添加图片渠道。
+从本项目根目录安装组合包，再打开 DSH 的「插件」→「结构化生图工作室」，添加图片渠道。
 
 ```bash
 dsh plugin --profile web add ./src/nano_banana/dsh
@@ -113,7 +113,7 @@ python -m nano_banana            # 或 nano-banana
 
 源码运行时，配置和预设保存在仓库根目录的 `data/`（已加入 `.gitignore`）。
 重构前留在 `src/config`、`src/presets` 下的旧数据会在首次启动时自动导入一次；
-客户端（打包版）的数据仍在 exe 同级的 `config/`、`presets/`，覆盖升级不会丢失。
+打包版将数据保存在可执行文件旁的 `config/`、`presets/`。升级到不同目录时，可将这两个目录复制到新版本可执行文件旁，或将 `NANO_BANANA_HOME` 指向原数据目录。macOS 的可执行文件位于 `.app/Contents/MacOS/`。
 
 #### 打包
 

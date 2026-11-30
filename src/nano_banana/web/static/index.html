@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Nano Banana Studio</title>
+    <title>Image Prompt Studio</title>
     <meta name="description" content="通过结构化提示词控制多渠道图片生成质量">
     <link rel="stylesheet" href="/static/style.css">
 </head>
@@ -11,7 +11,7 @@
 <div class="app-container">
     <header class="app-header">
         <button class="sidebar-toggle-btn" id="sidebarToggleBtn" type="button" aria-label="打开结构导航"><span></span><span></span><span></span></button>
-        <div class="brand-block"><span class="brand-mark">N</span><div class="brand-copy"><strong>Nano Banana Studio</strong><span>结构化提示词工作台</span></div></div>
+        <div class="brand-block"><span class="brand-mark" aria-hidden="true">IP</span><div class="brand-copy"><strong>结构化生图工作室</strong><span>Image Prompt Studio</span></div></div>
         <div class="project-preset-bar"><label for="presetSelect">当前配方</label><select id="presetSelect" class="select-input"><option value="">选择整套预设...</option></select><button id="savePresetBtn" class="icon-text-btn" type="button">保存</button><button id="deletePresetBtn" class="icon-btn danger-ghost" type="button" aria-label="删除当前预设">×</button></div>
         <div class="header-actions"><button id="aiGenerateOpenBtn" class="btn btn-ai btn-sm" type="button">AI 生成字段</button><button id="aiModifyOpenBtn" class="btn btn-secondary btn-sm" type="button">AI 修改字段</button><button id="resetFormBtn" class="btn btn-ghost btn-sm" type="button">清空</button><button id="configBtn" class="btn btn-secondary btn-sm" type="button">设置</button></div>
     </header>

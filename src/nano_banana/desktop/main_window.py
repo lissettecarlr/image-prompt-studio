@@ -23,6 +23,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from nano_banana import APP_TITLE
 from nano_banana.core import Studio
 from nano_banana.desktop.panels.form_panel import PromptFormPanel
 from nano_banana.desktop.panels.image_panel import ImagePanel
@@ -56,7 +57,7 @@ class MainWindow(QMainWindow):
     # ================= 窗口 =================
 
     def _setup_window(self):
-        self.setWindowTitle("Nano Banana 生图工具")
+        self.setWindowTitle(APP_TITLE)
         # 尺寸按屏幕可用区域钳制，小分辨率/高DPI缩放下不会超出屏幕
         fit_window_to_screen(self, 1400, 900, min_width=1200, min_height=800)
         geometry = app_settings().value("main_window/geometry")
@@ -175,10 +176,10 @@ class MainWindow(QMainWindow):
         title_layout = QVBoxLayout(title_container)
         title_layout.setContentsMargins(12, 0, 0, 0)
         title_layout.setSpacing(4)
-        title = clickable("Nano Banana 图片生成工具")
+        title = clickable(APP_TITLE)
         title.setObjectName("appTitle")
         title_layout.addWidget(title)
-        subtitle = clickable("一站式AI图片生成工具，通过结构化提示词控制图片生成质量")
+        subtitle = clickable("编辑结构化提示词，使用已配置的图片模型生图")
         subtitle.setObjectName("appSubtitle")
         title_layout.addWidget(subtitle)
         layout.addWidget(title_container)
